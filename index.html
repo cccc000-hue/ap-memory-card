@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>解剖生理學 - 完整題庫 (159題)</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #ecf0f1;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --secondary-text: #7f8c8d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            flex-grow: 1;
+        }
+
+        .settings-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0 10px;
+        }
+
+        /* Main Card Area */
+        main {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            perspective: 1000px;
+            position: relative;
+        }
+
+        .flashcard-container {
+            width: 100%;
+            max-width: 600px;
+            height: 100%;
+            max-height: 600px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            text-align: center;
+            overflow-y: auto;
+            border: 1px solid #bdc3c7;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background-color: #fdfefe;
+            justify-content: flex-start; /* Align text to top for long answers */
+            padding-top: 50px;
+        }
+
+        .card-label {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 0.75rem;
+            color: var(--secondary-text);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-chapter {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 0.75rem;
+            color: white;
+            background: var(--accent-color);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .card-content {
+            font-size: 1.25rem;
+            line-height: 1.5;
+            font-weight: 500;
+            width: 100%;
+            white-space: pre-wrap;
+        }
+        
+        .card-back .card-content {
+            font-size: 1.1rem;
+            text-align: left;
+            color: #2c3e50;
+        }
+
+        .tap-hint {
+            position: absolute;
+            bottom: 15px;
+            font-size: 0.8rem;
+            color: #bdc3c7;
+        }
+
+        /* Controls */
+        .controls {
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: white;
+            border-top: 1px solid #e0e0e0;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            min-width: 90px;
+            touch-action: manipulation;
+        }
+
+        .btn:active {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+
+        .progress {
+            font-size: 0.9rem;
+            color: var(--secondary-text);
+            font-weight: 500;
+        }
+
+        /* Modal for Settings */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 85vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        .chapter-select {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            font-size: 0.95rem;
+        }
+
+        .checkbox-label input {
+            width: 18px;
+            height: 18px;
+        }
+
+        .mode-toggle {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #e8f6f3;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .action-buttons button {
+            flex: 1;
+            padding: 8px;
+            background: #ecf0f1;
+            border: none;
+            border-radius: 4px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="width: 30px;"></div>
+    <h1>解剖生理學 (159題)</h1>
+    <button class="settings-btn" id="settingsBtn">⚙️</button>
+</header>
+
+<main>
+    <div class="flashcard-container" id="cardContainer">
+        <div class="flashcard" id="flashcard">
+            <div class="card-face card-front">
+                <div class="card-label">問題</div>
+                <div class="card-chapter" id="cardChapter">Ch.1</div>
+                <div class="card-content" id="questionText">載入中...</div>
+                <div class="tap-hint">點擊翻看答案</div>
+            </div>
+            <div class="card-face card-back">
+                <div class="card-label">答案</div>
+                <div class="card-content" id="answerText"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="controls">
+    <button class="btn btn-secondary" id="prevBtn">上一題</button>
+    <div class="progress" id="progressText">0 / 0</div>
+    <button class="btn" id="nextBtn">下一題</button>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal" id="settingsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">設定</div>
+            <button class="close-btn" id="closeSettings">×</button>
+        </div>
+        
+        <div class="mode-toggle">
+            <span>隨機抽題模式</span>
+            <input type="checkbox" id="shuffleToggle" checked style="width: 20px; height: 20px;">
+        </div>
+
+        <div style="font-weight: bold; margin-bottom: 5px;">選擇章節:</div>
+        <div class="action-buttons">
+            <button id="selectAllBtn">全選</button>
+            <button id="deselectAllBtn">全取消</button>
+        </div>
+        <div class="chapter-select" id="chapterList">
+            <!-- JS will populate this -->
+        </div>
+        <button class="btn" id="applySettings" style="width: 100%; margin-top: 20px;">開始複習</button>
+    </div>
+</div>
+
+<script>
+    // Full Data Source - Mapped from the document
+    const rawData = [
+        // Chapter 1: 緒論及細胞
+        { ch: 1, q: "人體的十個生理系統有哪些？", a: "(1) 骨骼\n(2) 肌肉\n(3) 神經\n(4) 呼吸\n(5) 心血管\n(6) 淋巴\n(7) 內分泌\n(8) 消化\n(9) 泌尿\n(10) 生殖" },
+        { ch: 1, q: "胸腔及腹腔之間由什麼結構分開？", a: "橫隔模" },
+        { ch: 1, q: "使用方向性詞彙對治療師有什麼好處？", a: "方便與客戶溝通" },
+        { ch: 1, q: "請列舉五個生命特徵。", a: "(記其中五個)\n生殖 / 生長 / 移動 / 呼吸 / 反應性 / 消化 / 吸收 / 循環 / 同化 / 排泄" },
+        { ch: 1, q: "酸鹼度 (pH) 的數值範圍代表什麼意義？", a: "pH 1-6: 酸性 (Acid)\npH 7: 中性 (Neutral)\npH 8-14: 鹼性 (Base)" },
+        { ch: 1, q: "四個基本的細胞結構是什麼？", a: "(1) 細胞膜\n(2) 細胞質\n(3) 細胞核\n(4) 細胞核質" },
+        { ch: 1, q: "細胞膜的三個特性是什麼？", a: "1. 流體鑲嵌模結構型，雙層磷，脂質，蛋白質\n2. 圍牆，運輸，細胞間溝通\n3. 選擇性半透膜" },
+
+        // Chapter 2: 緒論及組織
+        { ch: 2, q: "水分對人體的重要性有哪些？", a: "- 運輸生命要素及廢棄物\n- 調節體溫\n- 生理功能進行中的媒介\n- 參與化學反應 (合成和水解)\n- 協助分解消化中的食物\n- 潤滑 (關節, 黏膜, 食物吞嚥)\n- 保護 (淚水, 羊水, 腦脊液)" },
+        { ch: 2, q: "水分缺失會造成什麼影響？(列舉7個)", a: "- 低血壓\n- 血液凝固 (脫水會使血液變得較濃稠，增加凝血風險)\n- 腎功能衰竭\n- 便秘\n- 多重器官衰竭\n- 感染\n- 電解質不平衡" },
+        { ch: 2, q: "電解質的平衡對人體的意義是什麼？", a: "對維持細胞和器官的正常生理非常重要" },
+        { ch: 2, q: "細胞核中對人體重要的東西是什麼？", a: "基因遺傳資料\n(DNA脫氧核醣核酸、RNA核糖核酸)" },
+        { ch: 2, q: "人類細胞中有多少染色體？", a: "23對 (46條) 染色體" },
+        { ch: 2, q: "四種人體組織是什麼？", a: "- 上皮組織\n- 結締組織\n- 肌肉組織\n- 神經組織" },
+        { ch: 2, q: "胞外基質對人體的作用是什麼？", a: "加強結締組織對承受重量、張力、侵害、磨損等能力" },
+        { ch: 2, q: "軟骨存在於人體的哪些部位？", a: "- 肋骨、氣道 (透明軟骨)\n- 外耳 (彈性軟骨)\n- 椎間盆間的肌腱韌帶 (纖維軟骨)" },
+        { ch: 2, q: "哪兩種組織具有更大的修復能力？", a: "上皮組織和結締組織" },
+        { ch: 2, q: "哪些組織的修復/再生能力較弱？", a: "軟骨組織、骨骼肌纖維、平滑肌纖維、肌肉組織、神經組織、及心肌纖維" },
+        { ch: 2, q: "開放性或大面積傷口會產生什麼現象？", a: "肉芽化現象" },
+
+        // Chapter 3: 骨骼系統、肌肉系統
+        { ch: 3, q: "肌肉系統負責什麼？", a: "所有的身體運動" },
+        { ch: 3, q: "骨骼系統負責什麼？", a: "賦予形體及移動的能力" },
+        { ch: 3, q: "跟骨骼系統及肌肉系統協作的是哪個系統？", a: "神經系統" },
+        { ch: 3, q: "骨骼系統的功能有哪些？", a: "- 支持: 形成身體形狀，成為一個支架\n- 運動: 扮演槓桿的角色，配合肌腱韌帶和關節，做出各種動作\n- 儲存: 硬骨儲存礦物質(鈣鎂磷)，有需要的時候釋放出來使用\n- 保護: 臚骨、胸骨、肋骨、脊骨和盆骨分別保護重要器官\n- 製造: 硬骨裡的紅骨髓負責持續製造紅血球和白血球" },
+        { ch: 3, q: "簡述骨折後的骨質重塑過程。", a: "首先由巨噬細胞(Macrophage)移除壞死的硬骨組織，然後大量製造骨細胞，加上鈣離子(Calcium)和磷離子(Phosphate)的補足，硬骨便逐漸癒合，需時數月" },
+        { ch: 3, q: "膝關節的結構特點是什麼？", a: "- 可動關節\n- 具有關節腔和滑液囊\n- 關節囊包裹\n- 滑膜產生滑液\n- 作為軟墊 (滑液潤滑和緩衝)" },
+        { ch: 3, q: "肌肉系統由哪三種肌肉組成？", a: "心肌 (Cardiac Muscle)\n骨骼肌 (Skeletal Muscle)\n平滑肌 (Smooth Muscle)" },
+        { ch: 3, q: "肌肉系統的功能有哪些？", a: "- 維持姿勢\n- 產生運動\n- 穩定關節\n- 保護與控制內部的組織結構與器官\n- 產生熱能 (3/4能量轉化為熱能)" },
+        { ch: 3, q: "筋膜與肌肉的關係是什麼？", a: "- 筋膜圍繞並支持肌肉系統，亦提供神經、淋巴管和血管的進出通道\n- 筋膜延伸成肌腱或肌腱膜，將肌肉連接到硬骨、軟骨或結締組織" },
+        { ch: 3, q: "骨骼肌由什麼控制？如何傳遞訊號？", a: "由神經系統支配/控制，以軸突(Axon)產生/釋放出來的神經遞質傳遞電訊號" },
+        { ch: 3, q: "舉出帶氧運動和無氧運動的例子。", a: "帶氧: 跑步、游水、步行、Hiking、跳舞\n無氧: Heavy Weight-Lifting、jumping rope、interval training" },
+        { ch: 3, q: "斜方肌可以產生什麼動作？", a: "轉動、向後伸展、向側屈曲頭頸。聳肩、高舉雙手等動作。" },
+        { ch: 3, q: "在梨狀肌下方經過的神經束叫什麼？", a: "坐骨神經" },
+
+        // Chapter 4: 神經系統
+        { ch: 4, q: "神經系統負責什麼？", a: "身體的溝通和調控系統" },
+        { ch: 4, q: "自主神經系統包含哪兩組？", a: "交感神經及副交感神經" },
+        { ch: 4, q: "「戰鬥或跳跑」由哪個神經主導？有什麼生理反應？", a: "由交感神經主導。\n- 瞳孔擴張\n- 心跳增加\n- 支氣管擴張\n- 汗腺分泌\n- 肝糖轉葡萄糖增加\n- 消化活動降低\n- 腎上腺素產生\n- 陰道收縮\n- 膀胱放鬆" },
+        { ch: 4, q: "「休息和消化」由哪個神經主導？有什麼生理反應？", a: "由副交感神經主導。\n- 瞳孔收縮\n- 心跳減緩\n- 支氣管收縮\n- 刺激膽汁釋放\n- 血管收縮\n- 消化活動刺激\n- 子宮放鬆\n- 尿量排出增加" },
+        { ch: 4, q: "神經元之間的連接需倚賴什麼？", a: "神經遞質 (神經傳遞物質)" },
+        { ch: 4, q: "列舉常見的神經遞質。", a: "- Adrenaline 腎上腺素\n- Noradrenaline 去甲腎上腺素\n- Dopamine 多巴胺\n- Serotonin 血清素\n- GABA 氨基丁酸\n- Acetylcholine 乙酰膽鹼\n- Glutamate 谷氨酸\n- Endorphins 內啡肽" },
+        { ch: 4, q: "對腦部有保護作用的腦膜有哪三層？", a: "軟腦膜, 蜘蛛膜, 硬腦膜" },
+        { ch: 4, q: "腦部可分為哪四個解剖區？", a: "- 大腦 Cerebrum\n- 間腦 Diencephalon\n- 腦幹 Brainstem\n- 小腦 Cerebellum" },
+        { ch: 4, q: "人體共有幾對腦神經？請列出。", a: "共有12對。\nI 嗅覺, II 視, III 動眼, IV 滑車, V 三叉, VI 外展, VII 顏面, VIII 前庭耳窩, IX 舌咽, X 迷走, XI 副, XII 舌下" },
+        { ch: 4, q: "腦神經可分為哪三組？", a: "感覺神經、運動神經、混合神經" },
+        { ch: 4, q: "人體神經系統中有多少對脊神經？", a: "31對" },
+
+        // Chapter 5: 循環系統
+        { ch: 5, q: "循環系統的主要功能是什麼？", a: "分布 養分、氣體、電解質、亦運送代謝廢物及其他要清除的物質" },
+        { ch: 5, q: "循環系統由哪兩個系統組成？", a: "血液循環系統及淋巴偱環系統" },
+        { ch: 5, q: "血液循環系統有哪四種路徑？", a: "i. 體循環\nii. 肺循環\niii. 肝門循環\niv. 胎兒循環" },
+        { ch: 5, q: "負責血液循環系統的器官和組織包括哪些？", a: "心臟、血管和血液" },
+        { ch: 5, q: "肺循環負責什麼？", a: "運送缺氧血及含氧血來回心臟和肺部" },
+        { ch: 5, q: "肝門循環將血液由哪裡送進哪裡？", a: "由腸胃系統送進肝臟" },
+        { ch: 5, q: "指出動脈和靜脈的五個不同之處。", a: "動脈: 離開心臟, 管腔窄, 彈性多, 無瓣膜, 血壓高, 深層\n靜脈: 回流心臟, 管腔寬, 彈性少, 有瓣膜, 血壓低, 淺表" },
+        { ch: 5, q: "微血管 (Capillary) 的特性是什麼？", a: "- 氣體交換在此發生\n- 血管壁薄、滲透性高 (只有基底膜和單層內皮細胞)\n- 管道狹小，紅血球要變型才能通過" },
+        { ch: 5, q: "收縮壓和舒張壓分別反映什麼？", a: "收縮壓 (上壓): 心臟收縮泵出血液時血管內的壓力\n舒張壓 (下壓): 心臟放鬆時血管內的壓力" },
+        { ch: 5, q: "可以影響血壓的因素有哪些？", a: "i. 自主神經 (交感/副交感)\nii. 激素 (腎上腺素等)\niii. 自主因素 (腎素-血管收縮素)" },
+        { ch: 5, q: "成人有多少血液量？", a: "5公升" },
+        { ch: 5, q: "血液的功能有哪些？", a: "(1) 運輸; (2) 維持體溫; (3) 維持酸鹼度pH; (4) 調節液體平衡; (5) 移除廢物; (6) 凝血; (7) 免疫防禦" },
+
+        // Chapter 6: 淋巴系統
+        { ch: 6, q: "負責淋巴循環系統的器官和組織包括哪些？", a: "淋巴結、淋巴管和淋巴液" },
+        { ch: 6, q: "淋巴循環的起始和結束在哪裡？", a: "起始: 盲端管子 (單向)\n結束: 鎖骨下靜脈 (回流進入心臟)" },
+        { ch: 6, q: "身體哪些位置能找到淋巴結？", a: "頸部、胸腹部中線、腋下、肘窩、腹股溝、膕窩" },
+        { ch: 6, q: "哪一種血球不會存在於淋巴液中？", a: "紅血球" },
+        { ch: 6, q: "淋巴系統的功能有哪些？", a: "i. 摧毀病原體，過濾廢物\nii. 收回組織間多餘水份、廢物、壞死細胞等\niii. 收集蛋白質運回血液\niv. 運送養分、氧氣及激素" },
+        { ch: 6, q: "淋巴結內能找到哪些免疫細胞？", a: "T淋巴細胞、B淋巴細胞" },
+        { ch: 6, q: "淋巴循環和血液循環的不同之處？", a: "淋巴: 淋巴結/管/液, 單向網絡, 來自組織間回到心臟\n血液: 心臟/血管/血液, 封閉網絡, 由心臟輸出又回到心臟" },
+
+        // Chapter 7: 呼吸系統
+        { ch: 7, q: "呼吸系統主要的功能是什麼？", a: "從大氣中提取足夠氧氣，並且處理掉過多的二氧化碳" },
+        { ch: 7, q: "鼻腔內血管網絡和黏膜組織有什麼作用？", a: "溫暖和濕潤空氣，黏著灰塵，透過纖毛排出污濁黏液" },
+        { ch: 7, q: "呼吸包括哪四個過程？", a: "i. 肺部通氣 (氣體進出肺)\nii. 外呼吸 (肺與血液氣體交換)\niii. 氣體運輸\niv. 內呼吸 (血液與細胞氣體交換)" },
+        { ch: 7, q: "呼吸系統要配合哪個系統才能循環氣體？", a: "心血管系統" },
+        { ch: 7, q: "在上呼吸系統有保護功能的組織有哪些？", a: "i. 鼻毛\nii. 黏液膜\niii. 刺激物感受器\niv. 扁核體 (淋巴結)" },
+        { ch: 7, q: "保護下呼吸道有什麼結構？", a: "胸廓 (前胸骨，後脊椎，兩側肋骨)" },
+        { ch: 7, q: "吸氣時，胸腔容積增加會發生什麼？", a: "肺內氣壓下降，空氣由外界流入肺部" },
+        { ch: 7, q: "外呼吸和內呼吸分別在哪發生？", a: "外呼吸: 肺泡氣體交換\n內呼吸: 體循環細胞氣體交換" },
+        { ch: 7, q: "缺氧 (Hypoxia) 的症狀有哪些？", a: "頭暈、頭痛、耳鳴、眼花、四肢無力、噁心、嘔吐及心慌" },
+        { ch: 7, q: "什麼是壓力梯度移動？", a: "氣體從高濃度向低濃度擴散\n(如肺泡中氧氣濃度大於肺循環，氧氣擴散到肺循環)" },
+
+        // Chapter 8: 免疫系統
+        { ch: 8, q: "免疫力分為哪兩個型態？", a: "先天性 (Innate) 和 後天性 (Acquired/Adaptive)" },
+        { ch: 8, q: "形容一個先天性免疫的保護機制。", a: "物理: 皮膚/黏膜阻擋\n化學: 汗水/淚液溶菌酶/胃酸殺菌\n機械: 纖毛/打噴嚏/咳嗽排出病原" },
+        { ch: 8, q: "簡述發炎反應的過程。", a: "1. 巨噬/肥大細胞釋出因子，血管通透性增加 (紅腫熱痛)\n2. 白血球/體液進入受傷處\n3. 吸引更多吞噬細胞\n4. 吞噬病原體和死細胞，組織癒合" },
+        { ch: 8, q: "發炎反應有什麼症狀？", a: "紅、腫、熱、痛" },
+        { ch: 8, q: "參與先天免疫的細胞有哪些？", a: "巨噬細胞, 自然殺手細胞, 中性白細胞, 樹突細胞, 嗜酸性白細胞, 嗜鹼性白細胞" },
+        { ch: 8, q: "參與適應性免疫的細胞有哪些？", a: "B淋巴細胞 (體液免疫/抗體)\nT淋巴細胞 (細胞免疫)" },
+        { ch: 8, q: "過敏反應分為多少個類型？", a: "4個類型" },
+        { ch: 8, q: "第一型和第四型過敏反應最大的差異？", a: "第一型 (即發性): 2-30分鐘發生 (如花粉)\n第四型 (遲發性): 1-3天後發生 (如金屬接觸)" },
+        { ch: 8, q: "比較先天和適應性免疫。", a: "先天: 出生具備, 非專一, 反應快, 無記憶\n適應性: 成長獲得, 專一性, 反應慢, 有記憶" },
+
+        // Chapter 9: 消化系統
+        { ch: 9, q: "消化系統的主要功能是什麼？", a: "把攝取的食物轉換成可被身體吸收和利用的小分子" },
+        { ch: 9, q: "列出五個消化道結構。", a: "口腔、食道、胃、小腸 (空腸/迴腸)、大腸 (盲腸至直腸)" },
+        { ch: 9, q: "迷走神經又稱為什麼？", a: "第十組顱神經" },
+        { ch: 9, q: "腹腔神經又稱為什麼？", a: "太陽神經叢" },
+        { ch: 9, q: "將血液從腸胃運送到肝臟的血管叫什麼？", a: "肝門靜脈" },
+        { ch: 9, q: "唾液的功能是什麼？", a: "消化: 潤滑、澱粉酶分解澱粉\n抗菌: 酵素與免疫球蛋白" },
+        { ch: 9, q: "胃部的容量和排空時間？", a: "容量: 50ml-4L\n排空: 餐後4小時" },
+        { ch: 9, q: "胃酸的pH值及作用？", a: "pH 1-3，有利蛋白質分解" },
+        { ch: 9, q: "膽液由哪裡製造？功能是什麼？", a: "由肝臟製造。\n功能: 乳化脂肪 (增加接觸面)，促進脂溶性維生素吸收。" },
+        { ch: 9, q: "胰臟分泌哪兩個荷爾蒙？", a: "胰島素 (降血糖)\n胰高血糖素 (升血糖)" },
+        { ch: 9, q: "胰液在 pH6-8 的環境對消化有什麼幫助？", a: "有利澱粉酶和脂肪酶工作" },
+        { ch: 9, q: "小腸微絨毛的作用？", a: "增加吸收面積 160 倍" },
+        { ch: 9, q: "大腸杯狀細胞的功能？", a: "分泌黏液，潤滑糞便，保護大腸壁" },
+
+        // Chapter 10: 泌尿系統
+        { ch: 10, q: "泌尿系統的功能有哪些？", a: "- 維持恆定\n- 排泄廢物\n- 內分泌 (腎素, EPO)" },
+        { ch: 10, q: "泌尿系統的結構包括？", a: "腎臟, 輸尿管, 膀胱, 尿道" },
+        { ch: 10, q: "尿液形成的過程？", a: "i. 過濾作用\nii. 選擇性再吸收\niii. 分泌" },
+        { ch: 10, q: "腎臟產生的鈣三醇是什麼？", a: "維生素 D 的活性形式" },
+        { ch: 10, q: "腎臟的功能單位叫什麼？", a: "腎元 (Nephron)" },
+        { ch: 10, q: "過濾作用在哪裡發生？", a: "腎小體 (鮑氏囊 / 腎小球)" },
+        { ch: 10, q: "連結腎臟和膀胱的是什麼？", a: "輸尿管" },
+        { ch: 10, q: "男性與女性尿道的不同？", a: "男性: 長20cm, S形, 兼生殖功能\n女性: 長4cm, 直管, 僅排尿, 易感染" },
+        { ch: 10, q: "泌尿道的保護機制有哪些？", a: "尿液酸度、尿流沖洗、前列腺/陰道分泌物抑菌、尿素、微生物共生" },
+
+        // Chapter 11: 生殖系統
+        { ch: 11, q: "男性生殖系統的功能？", a: "生產/運送精子、射精、分泌雄性激素" },
+        { ch: 11, q: "睪丸何時進入陰囊？", a: "出生前 4-6 星期" },
+        { ch: 11, q: "精子在女性生殖道內生存多久？", a: "通常不超過 48 小時" },
+        { ch: 11, q: "前列腺的位置和結構？", a: "膀胱之下，包圍尿道，後有輸精管穿過" },
+        { ch: 11, q: "卵巢的功能？", a: "產生生殖細胞、製造雌性激素 (動情素, 黃體素)" },
+        { ch: 11, q: "月經週期第 14~28 天子宮內膜有什麼變化？", a: "血管分布增加、變為分泌性黏膜、子宮頸黏液增厚" },
+        { ch: 11, q: "受精後多久完成著床？", a: "第 7~10 天" },
+
+        // Chapter 12: 內分泌系統
+        { ch: 12, q: "哪兩個系統負責維持身體恆定？", a: "神經系統與內分泌系統" },
+        { ch: 12, q: "比較神經與內分泌系統。", a: "神經: 反應快(秒), 作用短, 電訊號, 經神經元\n內分泌: 反應慢(分-天), 作用長, 化學訊號, 經血液" },
+        { ch: 12, q: "內分泌系統的功能？", a: "維持恆定、能量儲存利用、調節生長生殖、控制壓力反應" },
+        { ch: 12, q: "激素需要什麼才能影響細胞？", a: "標靶細胞上的激素接受器 (Specific receptor)" },
+        { ch: 12, q: "列舉三個內分泌器官及其激素。", a: "甲狀腺: 甲狀腺素\n胰臟: 胰島素\n腎上腺: 皮質醇\n腦下腺: 生長激素\n卵巢: 動情素" },
+        { ch: 12, q: "甲狀腺素的功能？", a: "增加代謝率/體溫、增加蛋白質合成、促進糖/脂肪分解、促進神經生長、增加心跳血壓" },
+        { ch: 12, q: "皮質醇的功能？", a: "升高血糖 (糖質新生)、分解脂肪/蛋白質、應付緊急情境、抗發炎、導致骨質疏鬆、增加胃酸" },
+        { ch: 12, q: "胰島素和升糖素的作用？", a: "胰島素: 降血糖 (促進利用/合成)\n升糖素: 升血糖 (促進分解/新生)" },
+
+        // Chapter 13: 皮膚系統
+        { ch: 13, q: "皮膚的功能？", a: "感覺、調節體溫、保護、排泄與吸收、合成維生素D" },
+        { ch: 13, q: "皮膚結構分為哪三層？", a: "表皮層、真皮層、皮下組織" },
+        { ch: 13, q: "表皮層角質層由什麼組成？", a: "角質化複層鱗狀上皮細胞" },
+        { ch: 13, q: "表皮層角蛋白的特性？", a: "堅韌纖維狀蛋白，密封和防水" },
+        { ch: 13, q: "真皮層內含有什麼？", a: "血管、神經、淋巴管、平滑肌、汗腺、毛囊、皮脂腺" },
+        { ch: 13, q: "毛髮顏色由什麼造成？", a: "毛球內的黑色素細胞 (Melanocytes)" },
+        { ch: 13, q: "頂漿汗腺主要分布在哪裡？", a: "恥骨、腋下、乳頭、會陰部" },
+        { ch: 13, q: "皮下組織可以找到什麼細胞？", a: "脂肪細胞" },
+        { ch: 13, q: "筋膜的功能？", a: "幫助組織附著和穩定，包圍肌肉，分隔內臟" },
+        { ch: 13, q: "成纖維細胞可以生成什麼？", a: "膠原纖維、糖胺聚醣、網狀纖維、彈性纖維" },
+        { ch: 13, q: "什麼因素促使彈性纖維降解？", a: "炎症、日曬、吸煙" },
+        { ch: 13, q: "描述傷口修復的三個階段。", a: "1. 炎症反應 (1-5日): 止血、吞噬\n2. 組織增生 (10日-4週): 膠原形成、上皮覆蓋\n3. 重塑期 (4週-2年): 強化疤痕" },
+        { ch: 13, q: "什麼情況會影響指甲的完整性和外貌？", a: "外傷或感染" },
+
+        // Chapter 14: 感覺系統
+        { ch: 14, q: "五感指的是什麼？", a: "嗅覺、味覺、聽覺、視覺、觸覺" },
+        { ch: 14, q: "嗅覺的作用？", a: "分辨氣味，提供安全、愉悅感" },
+        { ch: 14, q: "嗅覺上皮層哪種細胞可再生？", a: "基底細胞 (Basal cells)" },
+        { ch: 14, q: "嗅覺感受器只能被什麼活化？", a: "可溶於水或脂質的化合物" },
+        { ch: 14, q: "簡述嗅覺傳遞路徑。", a: "化學物質啟動感受器 -> 軸突穿過篩板 -> 嗅神經 -> 嗅徑 -> 顳葉海馬迴/邊緣系統" },
+        { ch: 14, q: "味覺的作用？", a: "保護不受毒物傷害，增進食慾" },
+        { ch: 14, q: "耳朵整體的作用？", a: "聽覺傳導，內耳負責平衡" },
+        { ch: 14, q: "耳朵內有什麼結構保護？", a: "油脂、耳垢(蠟)、毛髮" },
+        { ch: 14, q: "平衡覺和聽覺由哪裡產生？", a: "內耳的接受器" },
+        { ch: 14, q: "耳咽管的功能？", a: "平衡鼓膜兩側氣壓" },
+        { ch: 14, q: "近視和遠視的原因？", a: "近視: 眼球太長/晶體太厚 (焦距短)\n遠視: 眼球太短/晶體太薄 (焦距長)" },
+
+        // Chapter 15: 懷孕與生產系統
+        { ch: 15, q: "卵子和精子結合形成什麼？", a: "受精卵 (合子)" },
+        { ch: 15, q: "植入 (Implantation) 何時發生？", a: "受孕後第10至11天" },
+        { ch: 15, q: "胎齡從何時開始計算？", a: "末次月經 (LMP) 第一天" },
+        { ch: 15, q: "胎盤的功能？", a: "輸送營養氧氣、清除廢物、合成激素" },
+        { ch: 15, q: "胎兒心臟何時開始跳動？", a: "妊娠第4-5週" },
+        { ch: 15, q: "胎兒體內的 IgG 來自哪裡？", a: "母體" },
+        { ch: 15, q: "懷孕期間可能有哪些不適？", a: "背痛、皮膚擴張、抽筋、靜脈曲張、便秘、呼吸困難、晨吐、燒心、頻尿" },
+        { ch: 15, q: "懷孕期間荷爾蒙變動導致的症狀？", a: "黃體素: 平滑肌鬆弛(便秘/靜脈曲張)、體溫升\n雌激素: 乳房生長\nhPL: 抗胰島素(供糖給胎兒)\n甲狀腺: 增大" },
+        { ch: 15, q: "生產分為哪三個階段？", a: "1. 宮頸擴張\n2. 胎兒娩出\n3. 胎盤娩出" },
+        { ch: 15, q: "餵哺母乳的好處？", a: "天然抗體、營養全面、增強聯繫、促進腦部發展、初乳免疫防線" },
+        { ch: 15, q: "如何增加母乳分泌？", a: "按摩、盡早餵哺、嬰兒吸吮刺激催產素" },
+
+        // Chapter 16: 成長與老化系統
+        { ch: 16, q: "了解生長里程碑的好處？", a: "評估健康、早期干預" },
+        { ch: 16, q: "簡述嬰兒皮膚狀況。", a: "- 結構薄弱 (成人1/5厚)\n- 屏障差 (易失水/感染)\n- 腺體發育遲緩\n- 棕色脂肪調節體溫" },
+        { ch: 16, q: "PMS 經前綜合症的症狀？", a: "情緒波動、焦慮、疲倦、青春痘、腹脹、乳房痛等" },
+        { ch: 16, q: "簡述青春期皮膚狀況。", a: "皮脂分泌過多、角化異常、發炎、痤瘡桿菌感染" },
+        { ch: 16, q: "造成老化的可能原因？", a: "遺傳、細胞減少/複製弱、代謝物累積、結締組織改變" },
+        { ch: 16, q: "腦部老化症狀？", a: "記憶/學習減弱、反應慢、認知障礙 (如阿爾茨海默病)" },
+        { ch: 16, q: "簡述老年皮膚狀況。", a: "乾燥 (水份/皮脂少)、汗腺萎縮、血管收縮 (營養少)、色素代謝衰退" }
+    ];
+
+    // App State
+    let currentCards = [];
+    let currentIndex = 0;
+    let isFlipped = false;
+    let isShuffle = true;
+    let selectedChapters = new Set(Array.from({length: 16}, (_, i) => i + 1));
+
+    // DOM Elements
+    const cardContainer = document.getElementById('cardContainer');
+    const flashcard = document.getElementById('flashcard');
+    const questionText = document.getElementById('questionText');
+    const answerText = document.getElementById('answerText');
+    const cardChapter = document.getElementById('cardChapter');
+    const progressText = document.getElementById('progressText');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    // Settings Elements
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const closeSettings = document.getElementById('closeSettings');
+    const chapterList = document.getElementById('chapterList');
+    const shuffleToggle = document.getElementById('shuffleToggle');
+    const applySettings = document.getElementById('applySettings');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const deselectAllBtn = document.getElementById('deselectAllBtn');
+
+    // Initialization
+    function init() {
+        renderChapterList();
+        filterAndSortCards();
+        loadCard();
+        
+        // Event Listeners
+        cardContainer.addEventListener('click', flipCard);
+        nextBtn.addEventListener('click', (e) => { e.stopPropagation(); nextCard(); });
+        prevBtn.addEventListener('click', (e) => { e.stopPropagation(); prevCard(); });
+        
+        settingsBtn.addEventListener('click', () => settingsModal.classList.add('active'));
+        closeSettings.addEventListener('click', () => settingsModal.classList.remove('active'));
+        
+        applySettings.addEventListener('click', () => {
+            updateSettings();
+            settingsModal.classList.remove('active');
+        });
+
+        selectAllBtn.addEventListener('click', () => toggleAllChapters(true));
+        deselectAllBtn.addEventListener('click', () => toggleAllChapters(false));
+    }
+
+    // Core Logic
+    function filterAndSortCards() {
+        let filtered = rawData.filter(item => selectedChapters.has(item.ch));
+        
+        if (filtered.length === 0) {
+            alert("請至少選擇一個章節！");
+            selectedChapters = new Set(Array.from({length: 16}, (_, i) => i + 1));
+            filtered = rawData;
+        }
+
+        if (isShuffle) {
+            currentCards = shuffleArray([...filtered]);
+        } else {
+            currentCards = filtered;
+        }
+
+        currentIndex = 0;
+        isFlipped = false;
+        flashcard.classList.remove('flipped');
+    }
+
+    function loadCard() {
+        if (currentCards.length === 0) return;
+
+        const card = currentCards[currentIndex];
+        
+        // Reset state
+        isFlipped = false;
+        flashcard.classList.remove('flipped');
+
+        setTimeout(() => {
+            questionText.textContent = card.q;
+            answerText.textContent = card.a;
+            cardChapter.textContent = `Ch.${card.ch}`;
+            progressText.textContent = `${currentIndex + 1} / ${currentCards.length}`;
+        }, 150);
+    }
+
+    function flipCard() {
+        isFlipped = !isFlipped;
+        if (isFlipped) {
+            flashcard.classList.add('flipped');
+        } else {
+            flashcard.classList.remove('flipped');
+        }
+    }
+
+    function nextCard() {
+        if (currentIndex < currentCards.length - 1) {
+            currentIndex++;
+            loadCard();
+        } else {
+            if (confirm("已完成所有題目！要重新開始嗎？")) {
+                if (isShuffle) filterAndSortCards();
+                currentIndex = 0;
+                loadCard();
+            }
+        }
+    }
+
+    function prevCard() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            loadCard();
+        }
+    }
+
+    // Settings Logic
+    function renderChapterList() {
+        chapterList.innerHTML = '';
+        const chapterNames = [
+            "緒論及細胞", "緒論及組織", "骨骼、肌肉系統", "神經系統", 
+            "循環系統", "淋巴系統", "呼吸系統", "免疫系統", 
+            "消化系統", "泌尿系統", "生殖系統", "內分泌系統", 
+            "皮膚系統", "感覺系統", "懷孕與生產", "成長與老化"
+        ];
+
+        for (let i = 1; i <= 16; i++) {
+            const label = document.createElement('label');
+            label.className = 'checkbox-label';
+            
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.value = i;
+            checkbox.checked = selectedChapters.has(i);
+            
+            label.appendChild(checkbox);
+            label.appendChild(document.createTextNode(`Ch.${i} ${chapterNames[i-1]}`));
+            
+            chapterList.appendChild(label);
+        }
+    }
+
+    function toggleAllChapters(checked) {
+        const checkboxes = chapterList.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(cb => cb.checked = checked);
+    }
+
+    function updateSettings() {
+        isShuffle = shuffleToggle.checked;
+        selectedChapters.clear();
+        const checkboxes = chapterList.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(cb => {
+            if (cb.checked) {
+                selectedChapters.add(parseInt(cb.value));
+            }
+        });
+
+        filterAndSortCards();
+        loadCard();
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // Start
+    init();
+
+</script>
+
+</body>
+</html>
