@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>解剖生理學 - 完整題庫 (159題)</title>
+    <title>解剖生理學 - 記憶卡 (159題)</title>
     <style>
         :root {
             --primary-color: #2c3e50;
@@ -12,6 +12,7 @@
             --card-bg: #ffffff;
             --text-color: #2c3e50;
             --secondary-text: #7f8c8d;
+            --answer-text-color: #27ae60;
         }
 
         * {
@@ -93,6 +94,12 @@
             transform: rotateY(180deg);
         }
 
+        /* Prevent flip effect when instant answer mode is on */
+        .flashcard.no-flip-mode {
+            transform: none !important;
+            cursor: default;
+        }
+
         .card-face {
             position: absolute;
             width: 100%;
@@ -113,7 +120,7 @@
         .card-back {
             transform: rotateY(180deg);
             background-color: #fdfefe;
-            justify-content: flex-start; /* Align text to top for long answers */
+            justify-content: flex-start;
             padding-top: 50px;
         }
 
@@ -151,6 +158,27 @@
             font-size: 1.1rem;
             text-align: left;
             color: #2c3e50;
+        }
+
+        /* Styles for Instant Answer Mode */
+        .instant-answer-section {
+            display: none; /* Hidden by default */
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #bdc3c7;
+            width: 100%;
+            text-align: left;
+            color: var(--answer-text-color);
+            font-size: 1.1rem;
+            white-space: pre-wrap;
+        }
+
+        .instant-answer-label {
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+            margin-bottom: 5px;
+            font-weight: bold;
+            display: block;
         }
 
         .tap-hint {
@@ -274,7 +302,7 @@
         }
 
         .mode-toggle {
-            margin-bottom: 15px;
+            margin-bottom: 10px;
             padding: 12px;
             background: #e8f6f3;
             border-radius: 6px;
@@ -316,8 +344,17 @@
             <div class="card-face card-front">
                 <div class="card-label">問題</div>
                 <div class="card-chapter" id="cardChapter">Ch.1</div>
+                
+                <!-- Question Content -->
                 <div class="card-content" id="questionText">載入中...</div>
-                <div class="tap-hint">點擊翻看答案</div>
+                
+                <!-- Instant Answer Content (Hidden by default) -->
+                <div class="instant-answer-section" id="instantAnswerSection">
+                    <span class="instant-answer-label">答案：</span>
+                    <span id="instantAnswerText"></span>
+                </div>
+
+                <div class="tap-hint" id="tapHint">點擊翻看答案</div>
             </div>
             <div class="card-face card-back">
                 <div class="card-label">答案</div>
@@ -346,7 +383,12 @@
             <input type="checkbox" id="shuffleToggle" checked style="width: 20px; height: 20px;">
         </div>
 
-        <div style="font-weight: bold; margin-bottom: 5px;">選擇章節:</div>
+        <div class="mode-toggle" style="background-color: #fef9e7;">
+            <span>直接顯示答案 (不需翻牌)</span>
+            <input type="checkbox" id="instantAnswerToggle" style="width: 20px; height: 20px;">
+        </div>
+
+        <div style="font-weight: bold; margin-bottom: 5px; margin-top: 10px;">選擇章節:</div>
         <div class="action-buttons">
             <button id="selectAllBtn">全選</button>
             <button id="deselectAllBtn">全取消</button>
@@ -359,7 +401,7 @@
 </div>
 
 <script>
-    // Full Data Source - Mapped from the document
+    // Full Data Source
     const rawData = [
         // Chapter 1: 緒論及細胞
         { ch: 1, q: "人體的十個生理系統有哪些？", a: "(1) 骨骼\n(2) 肌肉\n(3) 神經\n(4) 呼吸\n(5) 心血管\n(6) 淋巴\n(7) 內分泌\n(8) 消化\n(9) 泌尿\n(10) 生殖" },
@@ -558,6 +600,7 @@
     let currentIndex = 0;
     let isFlipped = false;
     let isShuffle = true;
+    let isInstantAnswer = false; // New State for Instant Answer
     let selectedChapters = new Set(Array.from({length: 16}, (_, i) => i + 1));
 
     // DOM Elements
@@ -565,6 +608,9 @@
     const flashcard = document.getElementById('flashcard');
     const questionText = document.getElementById('questionText');
     const answerText = document.getElementById('answerText');
+    const instantAnswerSection = document.getElementById('instantAnswerSection');
+    const instantAnswerText = document.getElementById('instantAnswerText');
+    const tapHint = document.getElementById('tapHint');
     const cardChapter = document.getElementById('cardChapter');
     const progressText = document.getElementById('progressText');
     const prevBtn = document.getElementById('prevBtn');
@@ -576,6 +622,7 @@
     const closeSettings = document.getElementById('closeSettings');
     const chapterList = document.getElementById('chapterList');
     const shuffleToggle = document.getElementById('shuffleToggle');
+    const instantAnswerToggle = document.getElementById('instantAnswerToggle'); // New Toggle
     const applySettings = document.getElementById('applySettings');
     const selectAllBtn = document.getElementById('selectAllBtn');
     const deselectAllBtn = document.getElementById('deselectAllBtn');
@@ -620,8 +667,23 @@
         }
 
         currentIndex = 0;
+        resetCardState();
+    }
+
+    function resetCardState() {
         isFlipped = false;
         flashcard.classList.remove('flipped');
+        
+        // Handle Instant Answer Mode Styles
+        if (isInstantAnswer) {
+            flashcard.classList.add('no-flip-mode');
+            instantAnswerSection.style.display = 'block';
+            tapHint.style.display = 'none';
+        } else {
+            flashcard.classList.remove('no-flip-mode');
+            instantAnswerSection.style.display = 'none';
+            tapHint.style.display = 'block';
+        }
     }
 
     function loadCard() {
@@ -630,18 +692,24 @@
         const card = currentCards[currentIndex];
         
         // Reset state
-        isFlipped = false;
-        flashcard.classList.remove('flipped');
+        resetCardState();
 
         setTimeout(() => {
             questionText.textContent = card.q;
             answerText.textContent = card.a;
+            
+            // Set instant answer text
+            instantAnswerText.textContent = card.a;
+
             cardChapter.textContent = `Ch.${card.ch}`;
             progressText.textContent = `${currentIndex + 1} / ${currentCards.length}`;
         }, 150);
     }
 
     function flipCard() {
+        // If in instant answer mode, disable flipping
+        if (isInstantAnswer) return;
+
         isFlipped = !isFlipped;
         if (isFlipped) {
             flashcard.classList.add('flipped');
@@ -703,6 +771,8 @@
 
     function updateSettings() {
         isShuffle = shuffleToggle.checked;
+        isInstantAnswer = instantAnswerToggle.checked; // Update Instant Answer State
+
         selectedChapters.clear();
         const checkboxes = chapterList.querySelectorAll('input[type="checkbox"]');
         checkboxes.forEach(cb => {
